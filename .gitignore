@@ -19,3 +19,10 @@ node_modules/
 .pytest_cache/
 .vscode/
 .DS_Store
+
+source_backups/
+*.bak
+*.zip
+*.pdf
+logo.png
+*.sqlite3*

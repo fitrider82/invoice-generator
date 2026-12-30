@@ -6,6 +6,6 @@
     }
 
     handle {
-        respond "Invoice Manager Services" 200
+        respond "Invoice Manager" 200
     }
 }

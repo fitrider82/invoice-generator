@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151517">
+  <title>{% if setup %}Set up{% else %}Sign in to{% endif %} Invoice Manager</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,"Segoe UI Variable","Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0b0b0c;color:#f1f1f2}
+    main{width:min(430px,100%);padding:28px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#151517;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+    body > main:not(:first-of-type){display:none!important}
+    img{display:block;max-width:190px;max-height:72px;margin:0 auto 22px;padding:7px;border-radius:10px;background:#fff}
+    h1{margin:0 0 8px;font-size:1.45rem;letter-spacing:-.025em}
+    p{margin:0 0 20px;color:#aaaab1;line-height:1.5}
+    label{display:block;margin:14px 0 6px;color:#c9c9ce;font-size:.82rem;font-weight:750}
+    input{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:#202024;color:#fff;font:inherit}
+    input:focus{outline:2px solid #8fb8ff;outline-offset:1px}
+    button{width:100%;min-height:44px;margin-top:20px;border:0;border-radius:11px;background:#ececf0;color:#111;font:inherit;font-weight:800;cursor:pointer}
+    .password-field{position:relative}
+    .password-field input{padding-right:48px}
+    .password-toggle{position:absolute;right:5px;top:5px;width:35px;min-height:34px;margin:0;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#2d2d32;color:#ddd;font-size:1rem}
+    .password-toggle:hover,.password-toggle:focus-visible{background:#3a3a40;outline:2px solid #8fb8ff}
+    .error{margin:12px 0;padding:10px 12px;border:1px solid #7f1d1d;border-radius:10px;background:#2b1114;color:#fecaca}
+    small{display:block;margin-top:14px;color:#8d8d95;line-height:1.45}
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <img src="{{ root_path }}/logo.png" alt="Company logo">
+    <h1>{% if setup %}Create the administrator account{% else %}Sign in{% endif %}</h1>
+    <p>{% if setup %}Secure this Invoice Manager before storing customer and financial information.{% else %}Enter your Invoice Manager credentials.{% endif %}</p>
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ root_path }}/{% if setup %}setup{% else %}login{% endif %}">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" autocomplete="{% if setup %}new-password{% else %}current-password{% endif %}" required>
+        <button type="button" class="password-toggle" data-password-target="password" aria-label="Show password" aria-pressed="false">◉</button>
+      </div>
+      {% if setup %}
+        <label for="confirm-password">Confirm password</label>
+        <div class="password-field">
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required>
+          <button type="button" class="password-toggle" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false">◉</button>
+        </div>
+      {% endif %}
+      <button type="submit">{% if setup %}Create secure account{% else %}Sign in{% endif %}</button>
+    </form>
+    <small>Sessions expire automatically after {{ session_hours | default(12) }} hours. Five unsuccessful attempts trigger a temporary lockout.</small>
+  </main>
+  <script>
+    document.querySelectorAll('.login-card').forEach((card,index)=>{
+      if(index>0)card.remove();
+    });
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations()
+        .then(registrations=>Promise.all(registrations.map(registration=>registration.unregister())))
+        .catch(()=>{});
+    }
+    if('caches' in window){
+      caches.keys()
+        .then(keys=>Promise.all(keys.filter(key=>key.startsWith('nobartech-invoice-')).map(key=>caches.delete(key))))
+        .catch(()=>{});
+    }
+    document.querySelectorAll('.password-toggle').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const input=document.getElementById(button.dataset.passwordTarget);
+        if(!input)return;
+        const reveal=input.type==='password';
+        input.type=reveal?'text':'password';
+        button.setAttribute('aria-pressed',reveal?'true':'false');
+        button.setAttribute('aria-label',reveal?'Hide password':'Show password');
+        button.textContent=reveal?'◌':'◉';
+        input.focus();
+        input.setSelectionRange(input.value.length,input.value.length);
+      });
+    });
+  </script>
+</body>
+</html>

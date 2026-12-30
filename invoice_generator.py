@@ -23,13 +23,13 @@ from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Tabl
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = APP_DIR / "data"
 PDF_DIR = APP_DIR / "invoices"
-WORKBOOK_PATH = DATA_DIR / "Invoice Manager_Invoice_Log.xlsx"
-LAST_INVOICE_NUMBER_PATH = DATA_DIR / "Invoice Manager_Last_Invoice_Number.txt"
+WORKBOOK_PATH = DATA_DIR / "NobarTech_Invoice_Log.xlsx"
+LAST_INVOICE_NUMBER_PATH = DATA_DIR / "NobarTech_Last_Invoice_Number.txt"
 LOGO_PATH = APP_DIR / "logo.png"
 
-BUSINESS_EMAIL = os.getenv("BUSINESS_EMAIL", "billing@example.com")
+BUSINESS_EMAIL = os.getenv("BUSINESS_EMAIL", "billing@example.invalid")
 BUSINESS_PHONE = os.getenv("BUSINESS_PHONE", "")
-BUSINESS_WEBSITE = os.getenv("BUSINESS_WEBSITE", "example.com")
+BUSINESS_WEBSITE = os.getenv("BUSINESS_WEBSITE", "")
 
 TWOPLACES = Decimal("0.01")
 
@@ -167,7 +167,7 @@ def create_pdf(data: InvoiceData, output_path: Path | None = None) -> Path:
         logo = Image(str(LOGO_PATH), width=2.7 * inch, height=0.95 * inch)
         header_data.append([logo, Paragraph("<font size=23><b>INVOICE</b></font>", styles["Title"])])
     else:
-        header_data.append([Paragraph("<b>Invoice Manager</b>", styles["Title"]), Paragraph("<font size=23><b>INVOICE</b></font>", styles["Title"])])
+        header_data.append([Paragraph("<b>Invoice Generator</b>", styles["Title"]), Paragraph("<font size=23><b>INVOICE</b></font>", styles["Title"])])
 
     header = Table(header_data, colWidths=[4.5 * inch, 2.5 * inch])
     header.setStyle(TableStyle([
@@ -367,7 +367,7 @@ def open_path(path: Path) -> None:
 class InvoiceApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("Invoice Manager Invoice Generator")
+        self.title("Invoice Generator")
         self.geometry("780x760")
         self.minsize(720, 680)
         self.columnconfigure(1, weight=1)
@@ -400,7 +400,7 @@ class InvoiceApp(tk.Tk):
         return entry
 
     def _build_ui(self) -> None:
-        ttk.Label(self, text="Invoice Manager Invoice Generator", font=("Segoe UI", 18, "bold")).grid(
+        ttk.Label(self, text="Invoice Generator", font=("Segoe UI", 18, "bold")).grid(
             row=0, column=0, columnspan=2, padx=12, pady=(15, 12)
         )
         fields = [

@@ -1,24 +1,51 @@
-# Invoice Generator
+# Invoice Manager
 
-A local invoice and customer-management application written in Python, FastAPI, Jinja2 and ReportLab. Includes a legacy Tkinter desktop generator.
+A self-hosted business operations platform for managing customers, prospects, invoices, expenses, and payments. Built with Python, FastAPI, SQLite, Jinja2, ReportLab, and Leaflet.
 
 ## Features
-- Create invoices with multiple line items, automatic numbering and PDF exports.
-- Track payments, customer history and sales prospects.
-- Store records in LibreOffice Calc (ODS) with locking, atomic saves and backups.
-- Optionally send invoices via SMTP.
+
+- Guided invoice creation, estimates, recurring invoices, payment reminders, PDF generation, and SMTP email.
+- Customer and prospect management, address verification, business-card OCR, local business searches, and interactive maps.
+- Payments, expenses, receipts, attachments, reporting, and recently deleted records.
+- Password authentication, signed sessions, daily automated backup verification, activity logging, and a health endpoint.
+- Transactional SQLite storage and portable ODS exports with migration from legacy workbooks.
+- Demo data mode, mobile-friendly PWA interface, local drafts, and Docker deployment.
 
 ## Quick start
-Python 3.11+:
+
+Install Python 3.11+ (the Docker image uses Python 3.12).
+
 ```sh
 python -m pip install -r requirements.txt
 python app.py
 ```
-Visit http://localhost:8000. On Windows, `install_and_run.bat` also installs dependencies and launches the server.
 
-Copy `.env.example` to `.env` and configure your business and optional SMTP credentials. Existing records, invoices and credentials are not included. The PDF can use a custom `logo.png` supplied locally. The legacy desktop app can be launched using `python invoice_generator.py`.
+Open http://localhost:8000 and create your first administrator account. Copy `.env.example` to `.env` to configure business details and optional SMTP or Tailscale integrations. On Windows, the provided installer and startup batch files are also available.
 
-Optional Docker deployment: run `docker compose up -d` and visit http://localhost:8080/invoice/.
+Business-card OCR requires Tesseract installed on the host (included in the Docker image). The legacy desktop generator remains available as `invoice_generator.py`.
 
-## Security
-This is a single-user local app with no built-in user authentication. Keep it on localhost or behind a trusted private network and authenticated HTTPS reverse proxy. Never expose the HTTP interface directly to the internet. Back up the ignored data and invoices folders; do not commit customer records, SMTP credentials, or generated PDFs.
+### Docker
+
+```sh
+docker compose up -d --build
+```
+
+Open http://localhost:8080/invoice/. The included Caddy reverse proxy binds to loopback by default; use an authenticated HTTPS configuration and a trusted network for other devices.
+
+## Data and privacy
+
+Authentication is enabled by default. All live customer records, workbooks, receipts, backup archives, generated PDFs, settings, session secrets, and credentials are excluded from the repository. The included example dataset is fictional. Keep the private `data/` and `invoices/` directories backed up, and do not commit them or a populated `.env`.
+
+This release mirrors the source of the current NAS deployment with privacy-safe defaults and portable local configuration. It is not a security-audited or internet-facing hosted service. See [Professional Upgrade](Professional_Upgrade.md) for additional implementation context.
+
+## Testing
+
+```sh
+python -m pytest -q
+```
+
+The test suite covers password hashing, signed sessions, workflow states, backups, payment reconciliation, filename safety and demo-data isolation.
+
+## Third-party components
+
+The included Leaflet 1.9.4 library is distributed under the BSD 2-Clause License; see [its license](assets/LEAFLET-LICENSE.txt). Maps and geocoding use external services subject to their terms.
