@@ -2,6 +2,10 @@
 
 A self-hosted business operations platform for managing customers, prospects, invoices, expenses, and payments. Built with Python, FastAPI, SQLite, Jinja2, ReportLab, and Leaflet.
 
+## Application preview
+
+![Invoice Manager — guided invoice creation](assets/invoice-dashboard.png)
+
 ## Features
 
 - Guided invoice creation, estimates, recurring invoices, payment reminders, PDF generation, and SMTP email.
