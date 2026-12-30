@@ -1,0 +1,11 @@
+:80 {
+
+    handle /invoice* {
+        uri strip_prefix /invoice
+        reverse_proxy invoice-manager:8000
+    }
+
+    handle {
+        respond "Invoice Manager Services" 200
+    }
+}

@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ business_name }} Invoice Manager</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2d;
+      --panel-soft: #11243a;
+      --text: #e8f3ff;
+      --muted: #91a8c2;
+      --brand: #19a7ff;
+      --brand-2: #6b5cff;
+      --accent: #18d2c0;
+      --line: rgba(116, 164, 214, 0.24);
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.34);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(25, 167, 255, 0.22), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(107, 92, 255, 0.18), transparent 30%),
+        linear-gradient(180deg, #081526 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1200;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin-bottom: 18px;
+    }
+
+    .hero-card, .card {
+      background: linear-gradient(180deg, rgba(17, 36, 58, 0.96), rgba(10, 25, 43, 0.96));
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      position: relative;
+      z-index: 30;
+      overflow: visible;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .settings-menu {
+      position: relative;
+      z-index: 1000;
+      flex: 0 0 auto;
+    }
+
+    .settings-menu[open] { z-index: 5000; }
+
+    .settings-menu > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(7, 17, 31, 0.78);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .settings-menu > summary::-webkit-details-marker { display: none; }
+    .settings-menu > summary:hover { border-color: rgba(25, 167, 255, 0.65); }
+
+    .record-management {
+      padding: 0;
+      overflow: hidden;
+    }
+    .record-management > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    .record-management > summary::-webkit-details-marker { display: none; }
+    .record-management > summary::after {
+      content: '▾';
+      font-size: 1.1rem;
+      transition: transform 0.2s ease;
+    }
+    .record-management[open] > summary::after { transform: rotate(180deg); }
+    .record-management > summary:hover { background: rgba(25, 167, 255, 0.05); }
+    .record-management-title {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .record-management-title strong { font-size: 1.1rem; }
+    .record-management-content {
+      display: grid;
+      gap: 16px;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .record-subsection {
+      padding: 0;
+      overflow: hidden;
+    }
+    .record-subsection > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 16px 18px;
+      font-size: 1.25rem;
+      line-height: 1.2;
+      font-weight: 800;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .record-subsection-content > h2 {
+      margin-top: 16px;
+      font-size: 1.05rem;
+      color: #c9def3;
+    }
+    .record-subsection > summary::-webkit-details-marker { display: none; }
+    .record-subsection > summary::after {
+      content: "▾";
+      transition: transform 0.2s ease;
+    }
+    .record-subsection[open] > summary::after { transform: rotate(180deg); }
+    .record-subsection > summary:hover { background: rgba(25, 167, 255, 0.05); }
+    .record-subsection-content {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .record-management-content > article {
+      margin-top: 16px;
+      box-shadow: none;
+    }
+    .hamburger-icon { font-size: 1.25rem; line-height: 1; }
+
+    .settings-panel {
+      position: absolute;
+      z-index: 6000;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(360px, calc(100vw - 36px));
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #0a1727;
+      box-shadow: var(--shadow);
+    }
+
+    .settings-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .settings-item:last-child { border-bottom: 0; }
+    .settings-item span { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+    .settings-item strong { display: block; overflow-wrap: anywhere; font-size: 0.92rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(2, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .customer-modal {
+      width: min(560px, 100%);
+      max-height: min(720px, calc(100vh - 36px));
+      overflow: auto;
+      padding: 22px;
+      border: 1px solid rgba(25, 167, 255, 0.38);
+      border-radius: 20px;
+      background: #0b1a2b;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 { margin: 4px 0 0; }
+    .modal-close { min-width: 42px; padding: 9px 11px; }
+
+    .customer-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .customer-detail {
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(17, 36, 58, 0.72);
+    }
+
+    .customer-detail.full { grid-column: 1 / -1; }
+    .customer-detail small { display: block; color: var(--muted); margin-bottom: 5px; }
+    .customer-detail strong, .customer-detail div { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+    @media (max-width: 560px) {
+      .customer-detail-grid { grid-template-columns: 1fr; }
+      .customer-detail.full { grid-column: auto; }
+    }
+
+    .logo-mark {
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      border-radius: 16px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    .logo-mark img {
+      display: block;
+      width: 64px;
+      height: 64px;
+      max-width: none;
+      object-fit: contain;
+      object-position: center;
+      image-rendering: auto;
+      transform: none;
+    }
+
+    h1, h2, h3, h4 { margin: 0; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.8rem); line-height: 1.05; }
+    h2 { font-size: 1.25rem; margin-bottom: 10px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #68c9ff;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-top: 18px;
+    }
+
+    .summary-box {
+      background: linear-gradient(145deg, rgba(25, 167, 255, 0.10), rgba(107, 92, 255, 0.08));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .summary-box strong { display: block; font-size: 1rem; margin-top: 4px; }
+
+    .notice, .error {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .notice { background: #e8f4ff; border-color: #bfdbfe; color: #134072; }
+    .error { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+    .status-message {
+      opacity: 1;
+      max-height: 160px;
+      overflow: hidden;
+      transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, padding 0.35s ease;
+    }
+    .status-message.is-hiding {
+      opacity: 0;
+      max-height: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+    }
+
+    .content { display: block; }
+
+    .app-tabs {
+      position: sticky;
+      top: 6px;
+      z-index: 900;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 18px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(7, 17, 31, 0.94);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .app-tab {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .app-tab:hover {
+      color: var(--text);
+      border-color: rgba(25, 167, 255, 0.35);
+    }
+
+    .app-tab.is-active {
+      color: #fff;
+      border-color: rgba(25, 167, 255, 0.72);
+      background: linear-gradient(135deg, rgba(25, 167, 255, 0.28), rgba(107, 92, 255, 0.24));
+    }
+
+    .tab-panel { width: 100%; min-width: 0; }
+    .tab-panel[hidden] { display: none !important; }
+
+    .record-page-header { margin-bottom: 16px; }
+    .record-page-header h2 { margin-bottom: 4px; }
+    .record-page-header p { margin: 0; }
+
+    .record-page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .record-global-sort {
+      display: grid;
+      grid-template-columns: auto minmax(150px, 190px) auto;
+      gap: 8px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .record-global-sort label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .record-global-sort select,
+    .record-global-sort button {
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .record-global-sort .sort-direction {
+      min-width: 92px;
+    }
+
+    .record-management-page {
+      display: grid;
+      gap: 14px;
+    }
+
+    .record-management-page > .record-subsection {
+      width: 100%;
+      margin: 0;
+    }
+
+    .card { padding: 18px; min-width: 0; }
+    .stack { display: grid; gap: 16px; }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    }
+
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label, .section-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #c9def3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    input, select, textarea, button {
+      font: inherit;
+      min-width: 0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(116, 164, 214, 0.34);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: #0a1727;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #718aa5; opacity: 1; }
+    input[type="date"] {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      padding-left: 10px;
+      padding-right: 6px;
+      color-scheme: dark;
+    }
+    .invoice-meta-grid {
+      grid-template-columns: minmax(165px, 1fr) minmax(145px, 175px) minmax(145px, 175px) minmax(165px, 1fr);
+    }
+    .date-field { min-width: 0; max-width: 175px; }
+    .field, .form-grid > *, .form-row-2 > * { min-width: 0; max-width: 100%; }
+    .search-select-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+    .customer-combobox { position: relative; min-width: 0; }
+    .customer-search-results {
+      position: absolute;
+      z-index: 1200;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid rgba(116, 164, 214, 0.42);
+      border-radius: 14px;
+      background: #07111e;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      padding: 6px;
+    }
+    .customer-search-results[hidden] { display: none; }
+    .customer-result {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .customer-result:hover, .customer-result.active { background: rgba(25, 167, 255, 0.16); }
+    .customer-result strong, .customer-result span { display: block; overflow-wrap: anywhere; }
+    .customer-result span { margin-top: 3px; color: var(--muted); font-size: 0.84rem; }
+    .customer-result-empty { padding: 10px 11px; color: var(--muted); }
+    .compact-selector { display: grid; gap: 10px; margin-top: 14px; }
+    .compact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .danger { background: rgba(239,68,68,.12); color: #ff9a9a; border: 1px solid rgba(239,68,68,.30); }
+    select option { background: #0a1727; color: var(--text); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 3px rgba(23, 114, 224, 0.12);
+    }
+
+    .form-row-2 {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    }
+
+    .line-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+    }
+
+    .line-table th {
+      text-align: left;
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 0 10px 4px;
+    }
+
+    .line-table td { padding: 0 6px; vertical-align: top; }
+
+    .line-row {
+      background: #0b192a;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(16, 32, 51, 0.04);
+    }
+
+    .line-row input { border-radius: 12px; }
+    .line-actions { display: flex; align-items: center; gap: 10px; }
+    .line-actions button, .primary, .secondary, .ghost, .action-link {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .line-actions button:hover, .primary:hover, .secondary:hover, .ghost:hover, .action-link:hover { transform: translateY(-1px); }
+    .primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: white; box-shadow: 0 8px 22px rgba(25,167,255,.22); }
+    .secondary { background: rgba(25,167,255,.14); color: #8bd3ff; border: 1px solid rgba(25,167,255,.28); }
+    .ghost { background: rgba(145,168,194,.10); color: #c4d6e8; border: 1px solid var(--line); }
+    .action-link { background: rgba(107,92,255,.14); color: #c2bbff; border: 1px solid rgba(107,92,255,.28); }
+
+    .totals {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-top: 10px;
+    }
+
+    .total-box {
+      background: linear-gradient(160deg, rgba(25,167,255,.10), rgba(107,92,255,.08));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .total-box span { display: block; color: var(--muted); font-size: 0.88rem; }
+    .total-box strong { display: block; font-size: 1.12rem; margin-top: 4px; }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: #0b192a;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: var(--brand);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .pill.status-paid { background: #dcfce7; color: #166534; }
+    .pill.status-unpaid { background: #fee2e2; color: #991b1b; }
+    .pill.status-partial { background: #fef3c7; color: #92400e; }
+    .pill.status-overdue { background: #ffe4e6; color: #be123c; }
+    .pill.status-void { background: #e5e7eb; color: #374151; }
+
+    .muted { color: var(--muted); }
+    .invoice-detail-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .invoice-detail-box {
+      background: linear-gradient(145deg, rgba(25, 167, 255, 0.10), rgba(107, 92, 255, 0.08));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .invoice-detail-box small { display: block; color: var(--muted); margin-bottom: 4px; }
+    .invoice-detail-box strong {
+      display: block;
+      min-width: 0;
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .record, .record-top > div, .muted { min-width: 0; }
+    .record strong, .record .muted, .invoice-detail-box div {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .detail-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .detail-table th, .detail-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .detail-table th { color: var(--muted); font-size: 0.85rem; }
+    .detail-table td:last-child, .detail-table th:last-child { text-align: right; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .inline-form { display: inline; }
+
+    .record-sort-controls {
+      display: grid;
+      grid-template-columns: auto minmax(160px, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .record-sort-controls label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .record-sort-controls select,
+    .record-sort-controls button {
+      min-height: 42px;
+    }
+
+    .sort-direction {
+      min-width: 112px;
+      white-space: nowrap;
+    }
+
+    .invoice-view-modal {
+      width: min(920px, calc(100vw - 28px));
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+    }
+
+    .invoice-view-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .invoice-view-summary .full {
+      grid-column: 1 / -1;
+    }
+
+    .invoice-view-lines-heading {
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+
+    .invoice-view-lines th:nth-child(2),
+    .invoice-view-lines th:nth-child(3),
+    .invoice-view-lines th:nth-child(4),
+    .invoice-view-lines td:nth-child(2),
+    .invoice-view-lines td:nth-child(3),
+    .invoice-view-lines td:nth-child(4) {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .invoice-view-totals {
+      display: grid;
+      gap: 8px;
+      width: min(360px, 100%);
+      margin: 16px 0 0 auto;
+    }
+
+    .invoice-view-totals > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .invoice-view-total {
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 1.12rem;
+    }
+
+    .invoice-view-notes {
+      margin-top: 18px;
+    }
+
+    .invoice-view-actions {
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .content { display: block; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { padding: 12px; }
+      .hero-card, .card { padding: 14px; border-radius: 18px; }
+      .record-top { flex-direction: column; }
+      .line-table, .line-table thead, .line-table tbody, .line-table th, .line-table td, .line-table tr { display: block; }
+      .line-table thead { display: none; }
+      .line-table tr { margin-bottom: 10px; }
+      .line-table td { padding: 0 0 10px; }
+      .search-select-wrap { grid-template-columns: 1fr; }
+      .form-grid, .invoice-meta-grid { grid-template-columns: minmax(0, 1fr); }
+      .date-field { max-width: 100%; }
+      .logo-mark { width: 54px; height: 54px; padding: 0; }
+      .logo-mark img { width: 54px; height: 54px; }
+      .hero-header { align-items: flex-start; }
+      .settings-menu > summary .settings-label { display: none; }
+
+      .app-tabs {
+        gap: 6px;
+        padding: 6px;
+        border-radius: 14px;
+      }
+      .app-tab {
+        min-height: 44px;
+        padding: 9px 8px;
+        font-size: 0.92rem;
+      }
+      .record-page-header { padding: 15px; }
+      .record-page-header-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .record-global-sort {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .record-global-sort label {
+        grid-column: 1 / -1;
+      }
+      .record-global-sort select,
+      .record-global-sort button {
+        width: 100%;
+      }
+      .record-subsection > summary {
+        min-height: 52px;
+        padding: 14px 15px;
+      }
+      .record-subsection-content { padding: 0 12px 14px; }
+      .record-subsection-content .compact-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .record-subsection-content .compact-actions button,
+      .record-subsection-content .compact-actions a { width: 100%; }
+      .record-sort-controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .record-sort-controls label {
+        display: none;
+      }
+      .record-sort-controls select,
+      .record-sort-controls button {
+        width: 100%;
+      }
+      .prospect-summary { grid-template-columns: minmax(0, 1fr) !important; }
+      .invoice-view-modal {
+        width: calc(100vw - 12px);
+        max-height: calc(100vh - 12px);
+        padding: 14px;
+      }
+      .invoice-view-summary {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .invoice-view-summary .full {
+        grid-column: auto;
+      }
+      .invoice-view-lines {
+        min-width: 640px;
+      }
+      .invoice-view-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .invoice-view-actions button {
+        width: 100%;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-header" style="display:grid;grid-template-columns:64px 1fr auto;align-items:center;">
+
+<div style="text-align:center;"><h1 style="margin:0;">Invoice Manager</h1></div>
+<details class="settings-menu"><summary aria-label="Open settings"><span class="hamburger-icon">☰</span><span class="settings-label">Settings</span></summary><div class="settings-panel"><div class="settings-item"><span>Customers</span><strong>{{ customer_count }}</strong></div><div class="settings-item"><span>Invoices</span><strong>{{ invoice_count }}</strong></div><div class="settings-item"><span>Prospects</span><strong>{{ prospect_count }}</strong></div><div class="settings-item"><span>Next invoice</span><strong>{{ invoice_number }}</strong></div><div class="settings-item"><span>Local URL</span><strong>{{ app_url_local }}</strong></div><div class="settings-item"><span>Tailscale URL</span><strong>{% if app_url_tailscale %}http://{{ app_url_tailscale }}:{{ app_port }}{% else %}Not detected{% endif %}</strong></div></div></details></div></div></section>
+
+    {% if notice %}
+      <div class="notice status-message" role="status">{{ notice }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="error status-message" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <nav class="app-tabs" aria-label="Invoice manager sections">
+      <button type="button" class="app-tab is-active" data-tab-target="invoice-workspace" aria-selected="true">Invoice</button>
+      <button type="button" class="app-tab" data-tab-target="record-management-workspace" aria-selected="false">Record Management</button>
+    </nav>
+
+    <section id="invoice-workspace" class="tab-panel is-active" role="tabpanel">
+      <div class="stack">
+        <article class="card">
+          <div class="eyebrow">{% if selected_invoice %}Edit Invoice{% else %}Create Invoice{% endif %}</div>
+          <h2>{% if selected_invoice %}Edit {{ selected_invoice.invoice_number }}{% else %}New invoice{% endif %}</h2>
+          <form method="post" action="{% if selected_invoice %}{{ root_path }}/invoices/{{ selected_invoice.invoice_number }}/update{% else %}{{ root_path }}/invoices{% endif %}" id="invoice-form">
+            <input type="hidden" id="customer_id" name="customer_id" value="{{ form_values.get('customer_id', selected_invoice.customer_id if selected_invoice else '') }}">
+            <div class="form-grid invoice-meta-grid" style="margin-top: 14px;">
+              <div class="field">
+                <label for="invoice_number">Invoice number</label>
+                <input id="invoice_number" name="invoice_number" value="{{ form_values.get('invoice_number', selected_invoice.invoice_number if selected_invoice else invoice_number) }}" maxlength="50" pattern="[A-Za-z0-9_-]+" required>
+              </div>
+              <div class="field date-field">
+                <label for="invoice_date">Invoice date</label>
+                <input id="invoice_date" name="invoice_date" type="date" value="{{ form_values.get('invoice_date', today) }}" required>
+              </div>
+              <div class="field date-field">
+                <label for="due_date">Due date</label>
+                <input id="due_date" name="due_date" type="date" value="{{ form_values.get('due_date', due_date) }}" required>
+              </div>
+              <div class="field">
+                <label for="status">Payment status</label>
+                <select id="status" name="status">
+                  <option value="unpaid" {% if form_values.get('status', 'unpaid') == 'unpaid' %}selected{% endif %}>Unpaid</option>
+                  <option value="partial" {% if form_values.get('status') == 'partial' %}selected{% endif %}>Partial</option>
+                  <option value="paid" {% if form_values.get('status') == 'paid' %}selected{% endif %}>Paid</option>
+                  <option value="overdue" {% if form_values.get('status') == 'overdue' %}selected{% endif %}>Overdue</option>
+                  <option value="void" {% if form_values.get('status') == 'void' %}selected{% endif %}>Void</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="customer_search">Previous customer</label>
+                <div class="search-select-wrap">
+                  <div class="customer-combobox">
+                    <input id="customer_search" placeholder="Type a customer first or last name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="previous_customer_results">
+                    <div id="previous_customer_results" class="customer-search-results" role="listbox" hidden></div>
+                  </div>
+                  <button type="button" class="secondary" id="load-previous-customer">Load</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 14px;">
+              <div class="field">
+                <label for="customer_name">Customer name</label>
+                <input id="customer_name" name="customer_name" value="{{ form_values.get('customer_name', '') }}" required>
+              </div>
+              <div class="field">
+                <label for="company">Company</label>
+                <input id="company" name="company" value="{{ form_values.get('company', '') }}">
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="{{ form_values.get('email', '') }}">
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" inputmode="tel" value="{{ form_values.get('phone', '') }}">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="address">Address</label>
+                <input id="address" name="address" value="{{ form_values.get('address', '') }}">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="payment_terms">Payment terms</label>
+                <input id="payment_terms" name="payment_terms" value="{{ form_values.get('payment_terms', 'Due on receipt') }}">
+              </div>
+            </div>
+
+            <div style="margin-top: 18px;">
+              <div class="section-label">Service line items</div>
+              <div class="muted" style="margin-top: 6px;">Add one or more rows. The total updates as you type.</div>
+              <div class="table-wrap" style="margin-top: 10px;">
+                <table class="line-table" id="line-items-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 55%;">Description</th>
+                      <th style="width: 15%;">Qty / Hours</th>
+                      <th style="width: 15%;">Rate</th>
+                      <th style="width: 15%;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="line-items-body"></tbody>
+                </table>
+              </div>
+              <div class="toolbar">
+                <button type="button" class="secondary" id="add-line">Add line item</button>
+                <button type="button" class="ghost" id="reset-lines">Reset lines</button>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 18px;">
+              <div class="field">
+                <label for="tax_rate">Tax rate %</label>
+                <input id="tax_rate" name="tax_rate" type="number" step="0.01" min="0" value="{{ form_values.get('tax_rate', '0') }}">
+              </div>
+              <div class="field">
+                <label for="notes">Notes</label>
+                <input id="notes" name="notes" value="{{ form_values.get('notes', '') }}">
+              </div>
+            </div>
+
+            <div class="totals">
+              <div class="total-box"><span>Subtotal</span><strong id="subtotal-display">$0.00</strong></div>
+              <div class="total-box"><span>Tax</span><strong id="tax-display">$0.00</strong></div>
+              <div class="total-box"><span>Total</span><strong id="total-display">$0.00</strong></div>
+            </div>
+
+            <div class="toolbar" style="margin-top: 18px;">
+              <button type="submit" class="primary">{% if selected_invoice %}Save invoice changes{% else %}Create invoice{% endif %}</button>
+              <button type="button" class="ghost" id="reset-invoice">Clear invoice</button>
+              {% if selected_invoice %}<a class="ghost" href="{{ root_path }}/">Cancel editing</a>{% endif %}
+            </div>
+          </form>
+        </article>
+
+        {% if selected_invoice %}
+          <article class="card">
+            <div class="eyebrow">Invoice Detail</div>
+            <h2>{{ selected_invoice.invoice_number }}</h2>
+            <p class="muted" style="margin-top: 6px;">Created {{ selected_invoice.created_at_display }} · Updated {{ selected_invoice.updated_at_display }}</p>
+
+            <div class="toolbar">
+              <a class="action-link" href="{{ root_path }}/invoices/{{ selected_invoice.invoice_number }}/pdf">Download PDF</a>
+              <form method="post" action="{{ root_path }}/invoices/{{ selected_invoice.invoice_number }}/email" class="inline-form">
+                <button type="submit" class="primary">Email Invoice</button>
+              </form>
+              <form method="post" action="{{ root_path }}/invoices/{{ selected_invoice.invoice_number }}/delete" class="inline-form" onsubmit="return confirm('Permanently delete this invoice and its PDF? This cannot be undone.');">
+                <button type="submit" class="ghost" style="color:#991b1b;">Delete invoice</button>
+              </form>
+            </div>
+
+            <form method="post" action="{{ root_path }}/invoices/{{ selected_invoice.invoice_number }}/status" class="toolbar" style="margin-top: 14px;">
+              <div class="field" style="min-width: 190px;">
+                <label for="detail_status">Payment status</label>
+                <select id="detail_status" name="status">
+                  <option value="unpaid" {% if selected_invoice.status == 'unpaid' %}selected{% endif %}>Unpaid</option>
+                  <option value="partial" {% if selected_invoice.status == 'partial' %}selected{% endif %}>Partial</option>
+                  <option value="paid" {% if selected_invoice.status == 'paid' %}selected{% endif %}>Paid</option>
+                  <option value="overdue" {% if selected_invoice.status == 'overdue' %}selected{% endif %}>Overdue</option>
+                  <option value="void" {% if selected_invoice.status == 'void' %}selected{% endif %}>Void</option>
+                </select>
+              </div>
+              <div style="align-self: end;">
+                <button type="submit" class="secondary">Save status</button>
+              </div>
+            </form>
+
+            <div class="invoice-detail-grid" style="margin-top: 14px;">
+              <div class="invoice-detail-box"><small>Customer</small><strong>{{ selected_invoice.customer_name }}</strong></div>
+              <div class="invoice-detail-box"><small>Company</small><strong>{{ selected_invoice.company or '—' }}</strong></div>
+              <div class="invoice-detail-box"><small>Email</small><strong>{{ selected_invoice.email or '—' }}</strong></div>
+              <div class="invoice-detail-box"><small>Phone</small><strong>{{ selected_invoice.phone or '—' }}</strong></div>
+              <div class="invoice-detail-box"><small>Due date</small><strong>{{ selected_invoice.due_date }}</strong></div>
+              <div class="invoice-detail-box"><small>Total due</small><strong>{{ selected_invoice.balance_due_display }}</strong></div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 14px;">
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:52%;">Service</th>
+                    <th style="width:14%;">Qty</th>
+                    <th style="width:17%;">Rate</th>
+                    <th style="width:17%;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for line in selected_line_items %}
+                    <tr>
+                      <td>{{ line.description }}</td>
+                      <td>{{ line.quantity }}</td>
+                      <td>${{ '%.2f'|format(line.rate|float) }}</td>
+                      <td>${{ '%.2f'|format(line.amount|float) }}</td>
+                    </tr>
+                  {% endfor %}
+                  <tr>
+                    <td colspan="3"><strong>Subtotal</strong></td>
+                    <td><strong>{{ selected_invoice.subtotal_display }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Tax ({{ selected_invoice.tax_rate_display }})</strong></td>
+                    <td><strong>{{ selected_invoice.tax_display }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Total due</strong></td>
+                    <td><strong>{{ selected_invoice.balance_due_display }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {% if selected_invoice.notes %}
+              <div style="margin-top: 14px;" class="invoice-detail-box">
+                <small>Notes</small>
+                <div style="white-space: pre-wrap; line-height: 1.5;">{{ selected_invoice.notes }}</div>
+              </div>
+            {% endif %}
+          </article>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="record-management-workspace" class="tab-panel" role="tabpanel" hidden>
+      <div class="record-page-header card">
+        <div class="record-page-header-row">
+          <div>
+            <div class="eyebrow">Records</div>
+            <h2>Record Management</h2>
+          </div>
+          <div class="record-global-sort">
+            <label for="record_global_sort">Sort</label>
+            <select id="record_global_sort" aria-label="Sort all record sections">
+              <option value="name">Name</option>
+              <option value="status">Status</option>
+              <option value="date">Date</option>
+              <option value="amount">Amount</option>
+            </select>
+            <button type="button" class="ghost sort-direction" id="record_global_sort_direction" data-direction="asc">Ascending</button>
+          </div>
+        </div>
+        <p class="muted">Manage prospects, saved customers, and previous invoices.</p>
+      </div>
+      <div class="record-management-page">
+<details class="card record-subsection" id="prospect-tracking-section">
+              <summary>Prospect Tracking</summary>
+              <div class="record-subsection-content">
+
+          <h2>Businesses visited</h2>
+          <p class="muted" style="line-height: 1.5;">Record businesses you have visited, track follow-up status, or load a prospect directly into the invoice customer fields.</p>
+
+          <div class="prospect-summary" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;">
+            <div class="total-box"><span>Visited</span><strong>{{ prospect_counts.get('visited', 0) }}</strong></div>
+            <div class="total-box"><span>Follow Up</span><strong>{{ prospect_counts.get('follow_up', 0) }}</strong></div>
+            <div class="total-box"><span>Interested</span><strong>{{ prospect_counts.get('interested', 0) }}</strong></div>
+          </div>
+
+          <div class="compact-selector">
+            <input id="prospect_search" type="search" placeholder="Search by business or contact name" autocomplete="off" {% if not prospects %}disabled{% endif %}>
+            <select id="prospect_select" size="6" {% if not prospects %}disabled{% endif %}>
+              <option value="">Select a prospect</option>
+              {% for prospect in prospects %}
+                <option value="{{ prospect.prospect_id }}" data-business-name="{{ prospect.business_name }}" data-contact-name="{{ prospect.contact_name }}" data-status="{{ prospect.status }}" data-date-visited="{{ prospect.date_visited }}" data-last-contacted="{{ prospect.last_contacted }}">{{ prospect.business_name }} — {{ prospect.status_display }}{% if prospect.status == 'visited' and prospect.date_visited %} — {{ prospect.date_visited }}{% endif %}</option>
+              {% endfor %}
+            </select>
+            <div class="compact-actions">
+              <button type="button" class="secondary" id="load-prospect-customer" {% if not prospects %}disabled{% endif %}>Load as customer</button>
+              <button type="button" class="ghost" id="edit-prospect" {% if not prospects %}disabled{% endif %}>Edit</button>
+              <button type="button" class="ghost danger" id="delete-prospect" {% if not prospects %}disabled{% endif %}>Delete</button>
+            </div>
+          </div>
+
+          <details style="margin-top:16px;" open>
+            <summary class="section-label" style="cursor:pointer;">Add or edit prospect</summary>
+            <form method="post" action="{{ root_path }}/prospects" id="prospect-form" style="margin-top:12px;">
+              <input type="hidden" id="prospect_id" name="prospect_id">
+              <div class="form-grid">
+                <div class="field" style="grid-column:1 / -1;">
+                  <label for="business_name">Business name</label>
+                  <input id="business_name" name="business_name" required>
+                </div>
+                <div class="field">
+                  <label for="contact_first_name">Contact first name</label>
+                  <input id="contact_first_name" name="contact_first_name">
+                </div>
+                <div class="field">
+                  <label for="contact_last_name">Contact last name</label>
+                  <input id="contact_last_name" name="contact_last_name">
+                </div>
+                <div class="field">
+                  <label for="prospect_phone">Phone</label>
+                  <input id="prospect_phone" name="prospect_phone" inputmode="tel">
+                </div>
+                <div class="field">
+                  <label for="prospect_email">Email</label>
+                  <input id="prospect_email" name="prospect_email" type="email">
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label for="prospect_address">Address</label>
+                  <input id="prospect_address" name="prospect_address">
+                </div>
+                <div class="field">
+                  <label for="website">Website</label>
+                  <input id="website" name="website">
+                </div>
+                <div class="field">
+                  <label for="industry">Industry</label>
+                  <input id="industry" name="industry">
+                </div>
+                <div class="field date-field">
+                  <label for="date_visited">Date visited</label>
+                  <input id="date_visited" name="date_visited" type="date" value="{{ today }}">
+                </div>
+                <div class="field date-field">
+                  <label for="last_contacted">Last contacted</label>
+                  <input id="last_contacted" name="last_contacted" type="date">
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label for="prospect_status">Status</label>
+                  <select id="prospect_status" name="prospect_status">
+                    <option value="new">New</option>
+                    <option value="visited" selected>Visited</option>
+                    <option value="interested">Interested</option>
+                    <option value="follow_up">Follow Up</option>
+                    <option value="customer">Customer</option>
+                    <option value="not_interested">Not Interested</option>
+                  </select>
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label for="prospect_notes">Notes</label>
+                  <textarea id="prospect_notes" name="prospect_notes" rows="4"></textarea>
+                </div>
+              </div>
+              <div class="compact-actions" style="margin-top:12px;">
+                <button type="submit" class="primary" id="save-prospect">Save prospect</button>
+                <button type="button" class="ghost" id="clear-prospect">Clear</button>
+                <button type="button" class="secondary" id="convert-prospect" disabled>Convert to customer</button>
+              </div>
+            </form>
+          </details>
+              </div>
+            </details>
+
+            <details class="card record-subsection">
+              <summary>Customer History</summary>
+              <div class="record-subsection-content">
+
+          <h2>Saved customers</h2>
+          <p class="muted" style="line-height: 1.5;">Select a customer, then load their details into the invoice form or permanently delete the saved customer record.</p>
+          <div class="compact-selector">
+            <input id="saved_customer_history_search" type="search" placeholder="Search customers by first or last name" autocomplete="off" {% if not customers %}disabled{% endif %}>
+            <select id="saved_customer_select" size="6" {% if not customers %}disabled{% endif %}>
+              <option value="">Select a saved customer</option>
+              {% for customer in customers %}
+                <option value="{{ customer.customer_id }}" data-customer-name="{{ customer.customer_name }}" data-company="{{ customer.company }}" data-invoice-count="{{ customer.invoice_count }}" data-total-spent="{{ customer.total_spent }}" data-last-used-at="{{ customer.last_used_at }}">{{ customer.customer_name }}{% if customer.company %} — {{ customer.company }}{% endif %} ({{ customer.invoice_count }})</option>
+              {% endfor %}
+            </select>
+            <div class="compact-actions">
+              <button type="button" class="secondary" id="load-saved-customer" {% if not customers %}disabled{% endif %}>Load customer</button>
+              <button type="button" class="ghost" id="view-saved-customer" {% if not customers %}disabled{% endif %}>View customer</button>
+              <button type="button" class="ghost" id="edit-saved-customer" {% if not customers %}disabled{% endif %}>Edit customer</button>
+              <button type="button" class="ghost danger" id="delete-saved-customer" {% if not customers %}disabled{% endif %}>Delete customer</button>
+            </div>
+          </div>
+
+          <details id="customer-edit-panel" style="margin-top:16px;">
+            <summary class="section-label" style="cursor:pointer;">Edit saved customer</summary>
+            <form method="post" id="customer-edit-form" style="margin-top:12px;">
+              <input type="hidden" id="edit_customer_id">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="edit_customer_name">Customer name</label>
+                  <input id="edit_customer_name" name="customer_name" required>
+                </div>
+                <div class="field">
+                  <label for="edit_customer_company">Company</label>
+                  <input id="edit_customer_company" name="company">
+                </div>
+                <div class="field">
+                  <label for="edit_customer_email">Email</label>
+                  <input id="edit_customer_email" name="email" type="email">
+                </div>
+                <div class="field">
+                  <label for="edit_customer_phone">Phone</label>
+                  <input id="edit_customer_phone" name="phone" inputmode="tel">
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label for="edit_customer_address">Address</label>
+                  <input id="edit_customer_address" name="address">
+                </div>
+              </div>
+              <p class="muted" style="line-height:1.5;margin:12px 0 0;">Saving updates the customer record and all invoices linked to it, including their PDFs.</p>
+              <div class="compact-actions" style="margin-top:12px;">
+                <button type="submit" class="primary">Save customer changes</button>
+                <button type="button" class="ghost" id="clear-customer-edit">Cancel</button>
+              </div>
+            </form>
+          </details>
+              </div>
+            </details>
+
+            <details class="card record-subsection">
+              <summary>Invoice History</summary>
+              <div class="record-subsection-content">
+
+          <h2>Recent invoices</h2>
+          <p class="muted" style="line-height: 1.5;">Select an invoice to view it in read-only mode. Editing requires the separate Edit invoice button.</p>
+          <div class="compact-selector">
+            <input id="invoice_history_search" type="search" placeholder="Search by invoice number or customer name" autocomplete="off" {% if not recent_invoices %}disabled{% endif %}>
+            <select id="recent_invoice_select" size="6" {% if not recent_invoices %}disabled{% endif %}>
+              <option value="">Select a recent invoice</option>
+              {% for invoice in recent_invoices %}
+                <option value="{{ invoice.invoice_number }}" data-invoice-number="{{ invoice.invoice_number }}" data-customer-name="{{ invoice.customer_name }}" data-invoice-date="{{ invoice.invoice_date }}" data-due-date="{{ invoice.due_date }}" data-total="{{ invoice.total }}" data-status="{{ invoice.status }}">{{ invoice.invoice_number }} — {{ invoice.customer_name }} — {{ invoice.total_display }} — {{ invoice.status|title }}</option>
+              {% endfor %}
+            </select>
+            <div class="compact-actions">
+              <button type="button" class="secondary" id="load-recent-invoice" {% if not recent_invoices %}disabled{% endif %}>View invoice</button>
+              <button type="button" class="ghost" id="edit-recent-invoice" {% if not recent_invoices %}disabled{% endif %}>Edit invoice</button>
+              <button type="button" class="ghost" id="download-recent-invoice" {% if not recent_invoices %}disabled{% endif %}>PDF</button>
+              <button type="button" class="ghost danger" id="delete-recent-invoice" {% if not recent_invoices %}disabled{% endif %}>Delete invoice</button>
+            </div>
+          </div>
+              </div>
+            </details>
+      </div>
+    </section>
+  </div>
+
+
+  <div class="modal-backdrop" id="invoice-view-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="invoice-view-modal-title">
+    <section class="customer-modal invoice-view-modal">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Invoice Record</div>
+          <h2 id="invoice-view-modal-title">Invoice</h2>
+        </div>
+        <button type="button" class="ghost modal-close" id="close-invoice-view-modal" aria-label="Close invoice details">✕</button>
+      </div>
+
+      <div class="invoice-view-summary">
+        <div class="customer-detail"><small>Invoice number</small><strong id="view-invoice-number">—</strong></div>
+        <div class="customer-detail"><small>Status</small><strong id="view-invoice-status">—</strong></div>
+        <div class="customer-detail"><small>Invoice date</small><strong id="view-invoice-date">—</strong></div>
+        <div class="customer-detail"><small>Due date</small><strong id="view-invoice-due-date">—</strong></div>
+        <div class="customer-detail"><small>Customer</small><strong id="view-invoice-customer">—</strong></div>
+        <div class="customer-detail"><small>Company</small><strong id="view-invoice-company">—</strong></div>
+        <div class="customer-detail full"><small>Email</small><div id="view-invoice-email">—</div></div>
+        <div class="customer-detail full"><small>Phone</small><div id="view-invoice-phone">—</div></div>
+        <div class="customer-detail full"><small>Address</small><div id="view-invoice-address">—</div></div>
+        <div class="customer-detail full"><small>Payment terms</small><div id="view-invoice-payment-terms">—</div></div>
+      </div>
+
+      <div class="section-label invoice-view-lines-heading">Line items</div>
+      <div class="table-wrap">
+        <table class="line-table invoice-view-lines">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Hours/Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="view-invoice-line-items"></tbody>
+        </table>
+      </div>
+
+      <div class="invoice-view-totals">
+        <div><span>Subtotal</span><strong id="view-invoice-subtotal">$0.00</strong></div>
+        <div><span>Tax</span><strong id="view-invoice-tax">$0.00</strong></div>
+        <div class="invoice-view-total"><span>Total</span><strong id="view-invoice-total">$0.00</strong></div>
+      </div>
+
+      <div class="customer-detail full invoice-view-notes">
+        <small>Notes</small>
+        <div id="view-invoice-notes">—</div>
+      </div>
+
+      <div class="compact-actions invoice-view-actions">
+        <button type="button" class="secondary" id="edit-invoice-from-view">Edit invoice</button>
+        <button type="button" class="ghost" id="download-invoice-from-view">Download PDF</button>
+        <button type="button" class="ghost" id="close-invoice-view-modal-bottom">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="customer-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
+    <section class="customer-modal">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Customer Contact</div>
+          <h2 id="customer-modal-title">Saved customer</h2>
+        </div>
+        <button type="button" class="ghost modal-close" id="close-customer-modal" aria-label="Close customer details">✕</button>
+      </div>
+      <div class="customer-detail-grid">
+        <div class="customer-detail"><small>Name</small><strong id="view-customer-name">—</strong></div>
+        <div class="customer-detail"><small>Company</small><strong id="view-customer-company">—</strong></div>
+        <div class="customer-detail"><small>Email</small><div id="view-customer-email">—</div></div>
+        <div class="customer-detail"><small>Phone</small><div id="view-customer-phone">—</div></div>
+        <div class="customer-detail full"><small>Address</small><div id="view-customer-address">—</div></div>
+        <div class="customer-detail"><small>Invoices</small><strong id="view-customer-invoices">0</strong></div>
+        <div class="customer-detail"><small>Total invoiced</small><strong id="view-customer-total-spent">$0.00</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const rootPath = {{ root_path | tojson }};
+    const appUrl = (path = '') => `${rootPath}${path}`;
+    const ACTIVE_TAB_KEY = 'invoice-manager-invoice-active-tab';
+    const OPEN_PROSPECT_SECTION_KEY = 'invoice-manager-open-prospect-section';
+    const invoiceViewModalBackdrop = document.getElementById('invoice-view-modal-backdrop');
+    let viewedInvoiceNumber = '';
+
+
+    function measureAndLockTabPanelHeight() {
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
+      if (!panels.length) return;
+
+      const measurements = panels.map((panel) => {
+        const wasHidden = panel.hidden;
+        const previousStyle = panel.getAttribute('style');
+
+        panel.hidden = false;
+        panel.style.position = 'absolute';
+        panel.style.visibility = 'hidden';
+        panel.style.pointerEvents = 'none';
+        panel.style.width = `${panel.parentElement?.clientWidth || document.documentElement.clientWidth}px`;
+        panel.style.minHeight = '0';
+
+        const height = panel.scrollHeight;
+
+        if (previousStyle === null) {
+          panel.removeAttribute('style');
+        } else {
+          panel.setAttribute('style', previousStyle);
+        }
+        panel.hidden = wasHidden;
+
+        return height;
+      });
+
+      const maxHeight = Math.max(...measurements);
+      panels.forEach((panel) => {
+        panel.style.minHeight = `${maxHeight}px`;
+      });
+    }
+
+    function activateAppTab(targetId) {
+      const targetPanel = document.getElementById(targetId);
+      if (!targetPanel) return;
+
+      const previousScrollX = window.scrollX;
+      const previousScrollY = window.scrollY;
+
+      document.querySelectorAll('.app-tab').forEach((tab) => {
+        const isActive = tab.dataset.tabTarget === targetId;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        const isActive = panel.id === targetId;
+        panel.classList.toggle('is-active', isActive);
+        panel.hidden = !isActive;
+      });
+
+      sessionStorage.setItem(ACTIVE_TAB_KEY, targetId);
+
+      window.scrollTo(previousScrollX, previousScrollY);
+      requestAnimationFrame(() => {
+        window.scrollTo(previousScrollX, previousScrollY);
+      });
+    }
+
+    document.querySelectorAll('.app-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activateAppTab(tab.dataset.tabTarget);
+      });
+    });
+
+    measureAndLockTabPanelHeight();
+    window.addEventListener('resize', measureAndLockTabPanelHeight);
+
+    const savedTab = sessionStorage.getItem(ACTIVE_TAB_KEY);
+    if (savedTab) activateAppTab(savedTab);
+
+    window.addEventListener('load', () => {
+      measureAndLockTabPanelHeight();
+    });
+
+    const prospectTrackingSection = document.getElementById('prospect-tracking-section');
+    if (sessionStorage.getItem(OPEN_PROSPECT_SECTION_KEY) === 'true') {
+      prospectTrackingSection?.setAttribute('open', '');
+      sessionStorage.removeItem(OPEN_PROSPECT_SECTION_KEY);
+    }
+
+    const PAGE_POSITION_KEY = 'invoice-manager-invoice-page-position';
+
+    function savePagePosition() {
+      sessionStorage.setItem(PAGE_POSITION_KEY, String(window.scrollY || 0));
+    }
+
+    function restorePagePosition() {
+      const savedPosition = sessionStorage.getItem(PAGE_POSITION_KEY);
+      if (savedPosition === null) return;
+
+      sessionStorage.removeItem(PAGE_POSITION_KEY);
+      const target = Number.parseInt(savedPosition, 10);
+      if (!Number.isNaN(target)) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => window.scrollTo({ top: target, left: 0, behavior: 'auto' }));
+        });
+      }
+    }
+
+    function initializeStatusMessages() {
+      document.querySelectorAll('.status-message').forEach((message) => {
+        window.setTimeout(() => {
+          message.classList.add('is-hiding');
+          window.setTimeout(() => message.remove(), 400);
+        }, 5000);
+      });
+    }
+
+    restorePagePosition();
+    initializeStatusMessages();
+
+    // Preserve the user's current page position for every form submission.
+    document.addEventListener('submit', savePagePosition, true);
+
+    document.getElementById('prospect-form')?.addEventListener('submit', () => {
+      sessionStorage.setItem(ACTIVE_TAB_KEY, 'record-management-workspace');
+      sessionStorage.setItem(OPEN_PROSPECT_SECTION_KEY, 'true');
+    });
+
+    const customers = {{ customers | tojson }};
+    const prospects = {{ prospects | tojson }};
+    const existingLines = {{ (form_values.get('line_items') or selected_line_items) | tojson }};
+
+    const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const body = document.getElementById('line-items-body');
+    const subtotalDisplay = document.getElementById('subtotal-display');
+    const taxDisplay = document.getElementById('tax-display');
+    const totalDisplay = document.getElementById('total-display');
+    const taxRateInput = document.getElementById('tax_rate');
+    const customerSearch = document.getElementById('customer_search');
+    const previousCustomerResults = document.getElementById('previous_customer_results');
+    let selectedPreviousCustomerId = document.getElementById('customer_id')?.value || '';
+    let activeCustomerResultIndex = -1;
+    const savedCustomerSelect = document.getElementById('saved_customer_select');
+    const prospectSelect = document.getElementById('prospect_select');
+    const prospectSearch = document.getElementById('prospect_search');
+    const savedCustomerHistorySearch = document.getElementById('saved_customer_history_search');
+    const recentInvoiceSelect = document.getElementById('recent_invoice_select');
+    const invoiceHistorySearch = document.getElementById('invoice_history_search');
+    const customerModalBackdrop = document.getElementById('customer-modal-backdrop');
+    const recordGlobalSort = document.getElementById('record_global_sort');
+    const recordGlobalSortDirection = document.getElementById('record_global_sort_direction');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function lineRow(description = '', quantity = '', rate = '') {
+      const row = document.createElement('tr');
+      row.className = 'line-row';
+      row.innerHTML = `
+        <td><input name="line_description" class="line-description" placeholder="Service description" value="${escapeHtml(description)}" required></td>
+        <td><input name="line_quantity" class="line-quantity" type="number" step="0.01" min="0" placeholder="Hours" value="${escapeHtml(quantity)}"></td>
+        <td><input name="line_rate" class="line-rate" type="number" step="0.01" min="0" placeholder="Rate ($)" value="${escapeHtml(rate)}"></td>
+        <td><button type="button" class="ghost remove-line">Remove</button></td>
+      `;
+      row.querySelector('.remove-line').addEventListener('click', () => {
+        if (body.children.length > 1) {
+          row.remove();
+          updateTotals();
+        }
+      });
+      row.querySelectorAll('input').forEach((input) => input.addEventListener('input', updateTotals));
+      return row;
+    }
+
+    function addLine(line = {}) {
+      body.appendChild(lineRow(line.description || '', line.quantity ?? '', line.rate ?? ''));
+    }
+
+    function updateTotals() {
+      let subtotal = 0;
+      body.querySelectorAll('tr').forEach((row) => {
+        const quantity = parseFloat(row.querySelector('.line-quantity')?.value || '0');
+        const rate = parseFloat(row.querySelector('.line-rate')?.value || '0');
+        if (!Number.isNaN(quantity) && !Number.isNaN(rate)) {
+          subtotal += quantity * rate;
+        }
+      });
+      const taxRate = parseFloat(taxRateInput.value || '0');
+      const tax = subtotal * (Number.isNaN(taxRate) ? 0 : taxRate / 100);
+      const total = subtotal + tax;
+      subtotalDisplay.textContent = currencyFormatter.format(subtotal);
+      taxDisplay.textContent = currencyFormatter.format(tax);
+      totalDisplay.textContent = currencyFormatter.format(total);
+    }
+
+    function fillCustomer(customerId) {
+      const customer = customers.find((row) => row.customer_id === customerId);
+      if (!customer) {
+        return;
+      }
+      document.getElementById('customer_name').value = customer.customer_name || '';
+      document.getElementById('company').value = customer.company || '';
+      document.getElementById('email').value = customer.email || '';
+      document.getElementById('phone').value = customer.phone || '';
+      document.getElementById('address').value = customer.address || '';
+    }
+
+    document.getElementById('add-line').addEventListener('click', () => {
+      addLine();
+      updateTotals();
+    });
+
+    document.getElementById('reset-lines').addEventListener('click', () => {
+      body.innerHTML = '';
+      addLine();
+      updateTotals();
+    });
+
+    function customerLabel(customer) {
+      return `${customer.customer_name || ''}${customer.company ? ' — ' + customer.company : ''}`;
+    }
+
+    function normalizeSearchValue(value) {
+      return String(value || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9@.+-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function customerSearchText(customer) {
+      return normalizeSearchValue(customer.customer_name || '');
+    }
+
+    function nameMatchesQuery(name, query) {
+      const normalizedName = normalizeSearchValue(name);
+      const normalizedQuery = normalizeSearchValue(query);
+      if (!normalizedQuery) return true;
+
+      // Match from the beginning of the full name or any individual name part.
+      // Examples:
+      // "joe d" -> Joe DeCam
+      // "dec" -> Joe DeCam
+      // "han" -> Chris Hanna
+      if (normalizedName.startsWith(normalizedQuery)) return true;
+
+      return normalizedName
+        .split(/\s+/)
+        .filter(Boolean)
+        .some((part) => part.startsWith(normalizedQuery));
+    }
+
+    function matchingCustomers(query) {
+      const normalizedQuery = normalizeSearchValue(query);
+      if (!normalizedQuery) return [];
+
+      return customers.filter((customer) =>
+        nameMatchesQuery(customer.customer_name || '', normalizedQuery)
+      );
+    }
+
+    function closePreviousCustomerResults() {
+      if (!previousCustomerResults) return;
+      previousCustomerResults.hidden = true;
+      previousCustomerResults.replaceChildren();
+      customerSearch?.setAttribute('aria-expanded', 'false');
+    }
+
+    function selectPreviousCustomer(customer) {
+      if (!customer) return;
+      selectedPreviousCustomerId = String(customer.customer_id || '');
+      const hiddenCustomerId = document.getElementById('customer_id');
+      if (hiddenCustomerId) hiddenCustomerId.value = selectedPreviousCustomerId;
+      customerSearch.value = customerLabel(customer);
+      fillCustomer(selectedPreviousCustomerId);
+      closePreviousCustomerResults();
+    }
+
+    function renderPreviousCustomerResults() {
+      if (!previousCustomerResults || !customerSearch) return;
+      const query = customerSearch.value;
+      const matches = matchingCustomers(query);
+      previousCustomerResults.replaceChildren();
+
+      if (!normalizeSearchValue(query)) {
+        closePreviousCustomerResults();
+        return;
+      }
+
+      if (!matches.length) {
+        const empty = document.createElement('div');
+        empty.className = 'customer-result-empty';
+        empty.textContent = 'No matching customers';
+        previousCustomerResults.appendChild(empty);
+      } else {
+        matches.forEach((customer) => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'customer-result';
+          option.setAttribute('role', 'option');
+          const contact = [customer.email, customer.phone].filter(Boolean).join(' · ');
+          option.innerHTML = `<strong>${escapeHtml(customerLabel(customer))}</strong><span>${escapeHtml(contact)}</span>`;
+          option.addEventListener('pointerdown', (event) => event.preventDefault());
+          option.addEventListener('click', () => selectPreviousCustomer(customer));
+          previousCustomerResults.appendChild(option);
+        });
+      }
+
+      previousCustomerResults.hidden = false;
+      customerSearch.setAttribute('aria-expanded', 'true');
+    }
+
+    customerSearch?.addEventListener('input', () => {
+      selectedPreviousCustomerId = '';
+      const hiddenCustomerId = document.getElementById('customer_id');
+      if (hiddenCustomerId) hiddenCustomerId.value = '';
+      renderPreviousCustomerResults();
+    });
+
+    customerSearch?.addEventListener('focus', () => {
+      if (normalizeSearchValue(customerSearch.value)) renderPreviousCustomerResults();
+    });
+
+    customerSearch?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closePreviousCustomerResults();
+      if (event.key === 'Enter') {
+        const firstMatch = matchingCustomers(customerSearch.value)[0];
+        if (firstMatch) {
+          event.preventDefault();
+          selectPreviousCustomer(firstMatch);
+        }
+      }
+    });
+
+    document.getElementById('load-previous-customer')?.addEventListener('click', () => {
+      const exactQuery = normalizeSearchValue(customerSearch?.value || '');
+      const exactMatch = customers.find((customer) => normalizeSearchValue(customerLabel(customer)) === exactQuery);
+      const customer = exactMatch || matchingCustomers(customerSearch?.value || '')[0];
+      if (customer) selectPreviousCustomer(customer);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.customer-combobox')) closePreviousCustomerResults();
+    });
+
+
+    function prospectContactName(prospect) {
+      return [prospect.contact_first_name, prospect.contact_last_name].filter(Boolean).join(' ').trim();
+    }
+
+    function fillInvoiceFromProspect(prospect) {
+      if (!prospect) return;
+      const contactName = prospectContactName(prospect) || prospect.business_name || '';
+      document.getElementById('customer_id').value = '';
+      document.getElementById('customer_name').value = contactName;
+      document.getElementById('company').value = prospect.business_name || '';
+      document.getElementById('email').value = prospect.email || '';
+      document.getElementById('phone').value = prospect.phone || '';
+      document.getElementById('address').value = prospect.address || '';
+      document.getElementById('customer_search').value = '';
+    }
+
+    function clearProspectForm() {
+      document.getElementById('prospect_id').value = '';
+      document.getElementById('business_name').value = '';
+      document.getElementById('contact_first_name').value = '';
+      document.getElementById('contact_last_name').value = '';
+      document.getElementById('prospect_phone').value = '';
+      document.getElementById('prospect_email').value = '';
+      document.getElementById('prospect_address').value = '';
+      document.getElementById('website').value = '';
+      document.getElementById('industry').value = '';
+      document.getElementById('date_visited').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('last_contacted').value = '';
+      document.getElementById('prospect_status').value = 'visited';
+      document.getElementById('prospect_notes').value = '';
+      document.getElementById('save-prospect').textContent = 'Save prospect';
+      document.getElementById('convert-prospect').disabled = true;
+    }
+
+    function editSelectedProspect() {
+      const prospect = prospects.find((row) => String(row.prospect_id) === String(prospectSelect?.value));
+      if (!prospect) return;
+      document.getElementById('prospect_id').value = prospect.prospect_id || '';
+      document.getElementById('business_name').value = prospect.business_name || '';
+      document.getElementById('contact_first_name').value = prospect.contact_first_name || '';
+      document.getElementById('contact_last_name').value = prospect.contact_last_name || '';
+      document.getElementById('prospect_phone').value = prospect.phone || '';
+      document.getElementById('prospect_email').value = prospect.email || '';
+      document.getElementById('prospect_address').value = prospect.address || '';
+      document.getElementById('website').value = prospect.website || '';
+      document.getElementById('industry').value = prospect.industry || '';
+      document.getElementById('date_visited').value = prospect.date_visited || '';
+      document.getElementById('last_contacted').value = prospect.last_contacted || '';
+      document.getElementById('prospect_status').value = prospect.status || 'visited';
+      document.getElementById('prospect_notes').value = prospect.notes || '';
+      document.getElementById('save-prospect').textContent = 'Update prospect';
+      document.getElementById('convert-prospect').disabled = false;
+      document.getElementById('business_name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function captureSelectEntries(selectElement) {
+      if (!selectElement) return [];
+      return Array.from(selectElement.options)
+        .slice(1)
+        .map((option) => ({
+          value: option.value,
+          text: option.textContent,
+          customerName: option.dataset.customerName || '',
+          invoiceNumber: option.dataset.invoiceNumber || '',
+          businessName: option.dataset.businessName || '',
+          contactName: option.dataset.contactName || '',
+          company: option.dataset.company || '',
+          invoiceCount: Number(option.dataset.invoiceCount || 0),
+          totalSpent: Number(option.dataset.totalSpent || 0),
+          lastUsedAt: option.dataset.lastUsedAt || '',
+          invoiceDate: option.dataset.invoiceDate || '',
+          dueDate: option.dataset.dueDate || '',
+          total: Number(option.dataset.total || 0),
+          status: option.dataset.status || '',
+          dateVisited: option.dataset.dateVisited || '',
+          lastContacted: option.dataset.lastContacted || ''
+        }));
+    }
+
+    const savedCustomerEntries = captureSelectEntries(savedCustomerSelect);
+    const recentInvoiceEntries = captureSelectEntries(recentInvoiceSelect);
+    const prospectEntries = captureSelectEntries(prospectSelect);
+
+    function rebuildHistorySelect(selectElement, placeholder, entries) {
+      if (!selectElement) return;
+      selectElement.replaceChildren();
+
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = placeholder;
+      selectElement.appendChild(placeholderOption);
+
+      entries.forEach((entry) => {
+        const option = document.createElement('option');
+        option.value = entry.value;
+        option.textContent = entry.text;
+        option.dataset.customerName = entry.customerName;
+        option.dataset.invoiceNumber = entry.invoiceNumber;
+        option.dataset.businessName = entry.businessName;
+        option.dataset.contactName = entry.contactName;
+        option.dataset.company = entry.company;
+        option.dataset.invoiceCount = String(entry.invoiceCount ?? 0);
+        option.dataset.totalSpent = String(entry.totalSpent ?? 0);
+        option.dataset.lastUsedAt = entry.lastUsedAt;
+        option.dataset.invoiceDate = entry.invoiceDate;
+        option.dataset.dueDate = entry.dueDate;
+        option.dataset.total = String(entry.total ?? 0);
+        option.dataset.status = entry.status;
+        option.dataset.dateVisited = entry.dateVisited;
+        option.dataset.lastContacted = entry.lastContacted;
+        selectElement.appendChild(option);
+      });
+
+      selectElement.value = '';
+    }
+
+    function compareRecordValues(left, right, key, direction) {
+      const multiplier = direction === 'desc' ? -1 : 1;
+      const numericKeys = new Set(['invoiceCount', 'totalSpent', 'total']);
+
+      let leftValue = left[key] ?? '';
+      let rightValue = right[key] ?? '';
+
+      if (numericKeys.has(key)) {
+        leftValue = Number(leftValue || 0);
+        rightValue = Number(rightValue || 0);
+        return (leftValue - rightValue) * multiplier;
+      }
+
+      const leftText = String(leftValue || '').trim();
+      const rightText = String(rightValue || '').trim();
+
+      if (!leftText && rightText) return 1;
+      if (leftText && !rightText) return -1;
+
+      return leftText.localeCompare(rightText, undefined, {
+        numeric: true,
+        sensitivity: 'base'
+      }) * multiplier;
+    }
+
+    function getRecordSortKey(recordType) {
+      const mode = recordGlobalSort?.value || 'name';
+
+      const mappings = {
+        prospect: {
+          name: 'businessName',
+          status: 'status',
+          date: 'dateVisited',
+          amount: 'businessName'
+        },
+        customer: {
+          name: 'customerName',
+          status: 'customerName',
+          date: 'lastUsedAt',
+          amount: 'totalSpent'
+        },
+        invoice: {
+          name: 'customerName',
+          status: 'status',
+          date: 'invoiceDate',
+          amount: 'total'
+        }
+      };
+
+      return mappings[recordType]?.[mode] || mappings[recordType]?.name || '';
+    }
+
+    function sortedEntries(entries, recordType) {
+      const key = getRecordSortKey(recordType);
+      const direction = recordGlobalSortDirection?.dataset.direction || 'asc';
+      if (!key) return [...entries];
+
+      return [...entries].sort((left, right) => {
+        const primary = compareRecordValues(left, right, key, direction);
+        if (primary !== 0) return primary;
+
+        return String(left.text || '').localeCompare(String(right.text || ''), undefined, {
+          numeric: true,
+          sensitivity: 'base'
+        });
+      });
+    }
+
+    function toggleSortDirection(button, refreshFunction) {
+      if (!button) return;
+      const nextDirection = button.dataset.direction === 'asc' ? 'desc' : 'asc';
+      button.dataset.direction = nextDirection;
+      button.textContent = nextDirection === 'asc' ? 'Ascending' : 'Descending';
+      refreshFunction();
+    }
+
+    function filterSavedCustomers() {
+      const query = normalizeSearchValue(savedCustomerHistorySearch?.value || '');
+      const matches = !query
+        ? savedCustomerEntries
+        : savedCustomerEntries.filter((entry) =>
+            nameMatchesQuery(entry.customerName, query)
+          );
+      const sortedMatches = sortedEntries(matches, 'customer');
+
+      rebuildHistorySelect(
+        savedCustomerSelect,
+        sortedMatches.length ? 'Select a saved customer' : 'No matching customers',
+        sortedMatches
+      );
+    }
+
+    function filterRecentInvoices() {
+      const query = normalizeSearchValue(invoiceHistorySearch?.value || '');
+      const matches = !query
+        ? recentInvoiceEntries
+        : recentInvoiceEntries.filter((entry) => {
+            const invoiceNumber = normalizeSearchValue(entry.invoiceNumber);
+            return invoiceNumber.startsWith(query) || nameMatchesQuery(entry.customerName, query);
+          });
+
+      const sortedMatches = sortedEntries(matches, 'invoice');
+      rebuildHistorySelect(
+        recentInvoiceSelect,
+        sortedMatches.length ? 'Select a recent invoice' : 'No matching invoices',
+        sortedMatches
+      );
+    }
+
+
+    function filterProspects() {
+      const query = normalizeSearchValue(prospectSearch?.value || '');
+      const matches = !query
+        ? prospectEntries
+        : prospectEntries.filter((entry) =>
+            normalizeSearchValue(entry.businessName).startsWith(query) ||
+            nameMatchesQuery(entry.contactName, query)
+          );
+      const sortedMatches = sortedEntries(matches, 'prospect');
+      rebuildHistorySelect(
+        prospectSelect,
+        sortedMatches.length ? 'Select a prospect' : 'No matching prospects',
+        sortedMatches
+      );
+    }
+
+    function refreshAllRecordSorts() {
+      filterProspects();
+      filterSavedCustomers();
+      filterRecentInvoices();
+    }
+
+    prospectSearch?.addEventListener('input', filterProspects);
+    recordGlobalSort?.addEventListener('change', refreshAllRecordSorts);
+    recordGlobalSortDirection?.addEventListener('click', () => {
+      toggleSortDirection(recordGlobalSortDirection, refreshAllRecordSorts);
+    });
+    document.getElementById('load-prospect-customer')?.addEventListener('click', () => {
+      const prospect = prospects.find((row) => String(row.prospect_id) === String(prospectSelect?.value));
+      if (!prospect) return;
+      fillInvoiceFromProspect(prospect);
+      document.getElementById('customer_name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('edit-prospect')?.addEventListener('click', editSelectedProspect);
+    document.getElementById('clear-prospect')?.addEventListener('click', clearProspectForm);
+    document.getElementById('delete-prospect')?.addEventListener('click', () => {
+      const id = prospectSelect?.value;
+      if (id) submitDelete(appUrl(`/prospects/${encodeURIComponent(id)}/delete`), 'Permanently delete this prospect?');
+    });
+    document.getElementById('convert-prospect')?.addEventListener('click', () => {
+      const id = document.getElementById('prospect_id')?.value;
+      if (id) submitDelete(appUrl(`/prospects/${encodeURIComponent(id)}/convert`), 'Convert this prospect to a saved customer?');
+    });
+
+    savedCustomerHistorySearch?.addEventListener('input', filterSavedCustomers);
+    invoiceHistorySearch?.addEventListener('input', filterRecentInvoices);
+
+    filterProspects();
+    filterSavedCustomers();
+    filterRecentInvoices();
+
+    document.getElementById('load-saved-customer')?.addEventListener('click', () => {
+      if (!savedCustomerSelect?.value) return;
+      fillCustomer(savedCustomerSelect.value);
+      document.getElementById('customer_name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    function clearCustomerEditForm() {
+      const form = document.getElementById('customer-edit-form');
+      form?.reset();
+      document.getElementById('edit_customer_id').value = '';
+      if (form) form.removeAttribute('action');
+      document.getElementById('customer-edit-panel')?.removeAttribute('open');
+    }
+
+    function editSelectedCustomer() {
+      const customer = customers.find((row) => String(row.customer_id) === String(savedCustomerSelect?.value));
+      if (!customer) return;
+
+      document.getElementById('edit_customer_id').value = customer.customer_id || '';
+      document.getElementById('edit_customer_name').value = customer.customer_name || '';
+      document.getElementById('edit_customer_company').value = customer.company || '';
+      document.getElementById('edit_customer_email').value = customer.email || '';
+      document.getElementById('edit_customer_phone').value = customer.phone || '';
+      document.getElementById('edit_customer_address').value = customer.address || '';
+
+      const form = document.getElementById('customer-edit-form');
+      form.action = appUrl(`/customers/${encodeURIComponent(customer.customer_id)}/update`);
+      const panel = document.getElementById('customer-edit-panel');
+      panel?.setAttribute('open', '');
+      document.getElementById('edit_customer_name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('edit-saved-customer')?.addEventListener('click', editSelectedCustomer);
+    document.getElementById('clear-customer-edit')?.addEventListener('click', clearCustomerEditForm);
+    document.getElementById('customer-edit-form')?.addEventListener('submit', (event) => {
+      if (!document.getElementById('edit_customer_id')?.value) {
+        event.preventDefault();
+        alert('Select a saved customer before editing.');
+      }
+      sessionStorage.setItem(ACTIVE_TAB_KEY, 'record-management-workspace');
+    });
+
+    function showCustomerDetails(customerId) {
+      const customer = customers.find((row) => row.customer_id === customerId);
+      if (!customer || !customerModalBackdrop) return;
+
+      document.getElementById('customer-modal-title').textContent = customer.customer_name || 'Saved customer';
+      document.getElementById('view-customer-name').textContent = customer.customer_name || '—';
+      document.getElementById('view-customer-company').textContent = customer.company || '—';
+      document.getElementById('view-customer-email').textContent = customer.email || '—';
+      document.getElementById('view-customer-phone').textContent = customer.phone || '—';
+      document.getElementById('view-customer-address').textContent = customer.address || '—';
+      document.getElementById('view-customer-invoices').textContent = customer.invoice_count ?? 0;
+      document.getElementById('view-customer-total-spent').textContent = customer.total_spent_display || currencyFormatter.format(customer.total_spent || 0);
+
+      customerModalBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('close-customer-modal')?.focus();
+    }
+
+    function closeCustomerDetails() {
+      customerModalBackdrop?.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('view-saved-customer')?.addEventListener('click', () => {
+      const id = savedCustomerSelect?.value;
+      if (id) showCustomerDetails(id);
+    });
+
+    document.getElementById('close-customer-modal')?.addEventListener('click', closeCustomerDetails);
+    customerModalBackdrop?.addEventListener('click', (event) => {
+      if (event.target === customerModalBackdrop) closeCustomerDetails();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (invoiceViewModalBackdrop?.classList.contains('open')) {
+        closeInvoiceViewModal();
+        return;
+      }
+      if (customerModalBackdrop?.classList.contains('open')) {
+        closeCustomerDetails();
+      }
+    });
+
+    function submitDelete(path, message) {
+      if (!confirm(message)) return;
+      savePagePosition();
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = path;
+      document.body.appendChild(form);
+      form.submit();
+    }
+
+    document.getElementById('delete-saved-customer')?.addEventListener('click', () => {
+      const id = savedCustomerSelect?.value;
+      if (id) submitDelete(appUrl(`/customers/${encodeURIComponent(id)}/delete`), 'Permanently delete this saved customer? Existing invoices will remain.');
+    });
+
+    function displayValue(value) {
+      const text = String(value ?? '').trim();
+      return text || '—';
+    }
+
+    function formatInvoiceMoney(value) {
+      const number = Number(value ?? 0);
+      return currencyFormatter.format(Number.isFinite(number) ? number : 0);
+    }
+
+    function openInvoiceViewModal(invoice) {
+      viewedInvoiceNumber = String(invoice.invoice_number || '');
+
+      document.getElementById('invoice-view-modal-title').textContent =
+        viewedInvoiceNumber ? `Invoice ${viewedInvoiceNumber}` : 'Invoice';
+      document.getElementById('view-invoice-number').textContent = displayValue(invoice.invoice_number);
+      document.getElementById('view-invoice-status').textContent =
+        displayValue(invoice.status).replace(/^./, (character) => character.toUpperCase());
+      document.getElementById('view-invoice-date').textContent = displayValue(invoice.invoice_date);
+      document.getElementById('view-invoice-due-date').textContent = displayValue(invoice.due_date);
+      document.getElementById('view-invoice-customer').textContent = displayValue(invoice.customer_name);
+      document.getElementById('view-invoice-company').textContent = displayValue(invoice.company);
+      document.getElementById('view-invoice-email').textContent = displayValue(invoice.email);
+      document.getElementById('view-invoice-phone').textContent = displayValue(invoice.phone);
+      document.getElementById('view-invoice-address').textContent = displayValue(invoice.address);
+      document.getElementById('view-invoice-payment-terms').textContent = displayValue(invoice.payment_terms);
+      document.getElementById('view-invoice-subtotal').textContent = formatInvoiceMoney(invoice.subtotal);
+      document.getElementById('view-invoice-tax').textContent = formatInvoiceMoney(invoice.tax);
+      document.getElementById('view-invoice-total').textContent = formatInvoiceMoney(invoice.total);
+      document.getElementById('view-invoice-notes').textContent = displayValue(invoice.notes);
+
+      const lineItemsBody = document.getElementById('view-invoice-line-items');
+      lineItemsBody.replaceChildren();
+
+      const lines = Array.isArray(invoice.line_items) ? invoice.line_items : [];
+      if (!lines.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.className = 'muted';
+        cell.textContent = 'No line items recorded.';
+        row.appendChild(cell);
+        lineItemsBody.appendChild(row);
+      } else {
+        lines.forEach((line) => {
+          const row = document.createElement('tr');
+          const quantity = line.hours ?? line.quantity ?? line.qty ?? '';
+          const rate = line.rate ?? line.unit_price ?? 0;
+          const amount = line.amount ?? (Number(quantity || 0) * Number(rate || 0));
+
+          const values = [
+            displayValue(line.description),
+            displayValue(quantity),
+            formatInvoiceMoney(rate),
+            formatInvoiceMoney(amount)
+          ];
+
+          values.forEach((value) => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+
+          lineItemsBody.appendChild(row);
+        });
+      }
+
+      invoiceViewModalBackdrop?.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('close-invoice-view-modal')?.focus();
+    }
+
+    function closeInvoiceViewModal() {
+      invoiceViewModalBackdrop?.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    async function viewSelectedInvoice() {
+      const number = recentInvoiceSelect?.value;
+      if (!number) return;
+
+      const button = document.getElementById('load-recent-invoice');
+      const originalText = button?.textContent || 'View invoice';
+
+      try {
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Loading...';
+        }
+
+        const response = await fetch(appUrl(`/api/invoices/${encodeURIComponent(number)}`));
+        if (!response.ok) {
+          throw new Error(response.status === 404 ? 'Invoice not found.' : 'Unable to load invoice.');
+        }
+
+        const invoice = await response.json();
+        openInvoiceViewModal(invoice);
+      } catch (error) {
+        alert(error.message || 'Unable to load invoice.');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      }
+    }
+
+    function editSelectedInvoice(number = recentInvoiceSelect?.value) {
+      if (!number) return;
+      savePagePosition();
+      sessionStorage.setItem(ACTIVE_TAB_KEY, 'invoice-workspace');
+      window.location.href = appUrl(`/invoices/${encodeURIComponent(number)}`);
+    }
+
+    document.getElementById('load-recent-invoice')?.addEventListener('click', viewSelectedInvoice);
+    document.getElementById('edit-recent-invoice')?.addEventListener('click', () => editSelectedInvoice());
+    document.getElementById('edit-invoice-from-view')?.addEventListener('click', () => editSelectedInvoice(viewedInvoiceNumber));
+    document.getElementById('download-invoice-from-view')?.addEventListener('click', () => {
+      if (viewedInvoiceNumber) {
+        window.location.href = appUrl(`/invoices/${encodeURIComponent(viewedInvoiceNumber)}/pdf`);
+      }
+    });
+    document.getElementById('close-invoice-view-modal')?.addEventListener('click', closeInvoiceViewModal);
+    document.getElementById('close-invoice-view-modal-bottom')?.addEventListener('click', closeInvoiceViewModal);
+    invoiceViewModalBackdrop?.addEventListener('click', (event) => {
+      if (event.target === invoiceViewModalBackdrop) closeInvoiceViewModal();
+    });
+    document.getElementById('download-recent-invoice')?.addEventListener('click', () => {
+      const number = recentInvoiceSelect?.value;
+      if (number) window.location.href = appUrl(`/invoices/${encodeURIComponent(number)}/pdf`);
+    });
+    document.getElementById('delete-recent-invoice')?.addEventListener('click', () => {
+      const number = recentInvoiceSelect?.value;
+      if (number) submitDelete(appUrl(`/invoices/${encodeURIComponent(number)}/delete`), 'Permanently delete this invoice and its PDF? This cannot be undone.');
+    });
+    document.getElementById('reset-invoice')?.addEventListener('click', () => {
+      if (!confirm('Clear the entire invoice form? Unsaved information will be lost.')) return;
+      window.location.href = appUrl('/');
+    });
+
+    taxRateInput.addEventListener('input', updateTotals);
+
+    const initialLines = existingLines.length ? existingLines : [{}];
+    initialLines.forEach((line) => addLine(line));
+    updateTotals();
+  </script>
+</body>
+</html>
